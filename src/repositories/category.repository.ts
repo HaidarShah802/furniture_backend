@@ -13,7 +13,7 @@ export const CategoryRepository = {
   },
 
   findBySlug(slug: string) {
-    return repo().findOneBy({ slug });
+    return repo().findOne({ where: { slug }, relations: ["products"] });
   },
 
   create(data: Partial<Category>) {

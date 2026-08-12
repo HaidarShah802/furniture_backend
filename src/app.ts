@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import compression from "compression";
+import cookieParser from "cookie-parser";
 import rateLimit from "express-rate-limit";
 import { env } from "./config/env.config";
 import { appConfig } from "./config/app.config";
@@ -15,6 +16,7 @@ const app = express();
 app.use(helmet());
 app.use(cors({ origin: env.cors.origin, credentials: true }));
 app.use(compression());
+app.use(cookieParser());
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true }));
 

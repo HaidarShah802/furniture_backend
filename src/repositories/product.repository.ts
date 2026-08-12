@@ -38,7 +38,63 @@ export const ProductRepository = {
   },
 
   findBySlug(slug: string) {
-    return repo().findOneBy({ slug });
+    return repo().findOne({
+      where: { slug },
+      relations: ["category", "images", "variants"],
+    });
+  },
+
+  findAllPublic(
+    skip: number,
+    take: number,
+    search?: string,
+    categorySlug?: string,
+    sortBy?: string,
+    sortOrder?: "ASC" | "DESC",
+    featured?: boolean,
+  ) {
+    const qb = repo()
+      .createQueryBuilder("product")
+      .leftJoinAndSelect("product.category", "category")
+      .leftJoinAndSelect("product.images", "images")
+      .leftJoinAndSelect("product.variants", "variants")
+      .where("product.status = :status", { status: "active" })
+      .skip(skip)
+      .take(take);
+
+    if (search) {
+      qb.andWhere("(product.name ILIKE :search OR product.description ILIKE :search)", {
+        search: `%${search}%`,
+      });
+    }
+
+    if (categorySlug) {
+      qb.andWhere("category.slug = :categorySlug", { categorySlug });
+    }
+
+    if (featured !== undefined) {
+      qb.andWhere("product.featured = :featured", { featured });
+    }
+
+    const order = sortOrder || "DESC";
+    switch (sortBy) {
+      case "price-low":
+        qb.orderBy("product.price", "ASC");
+        break;
+      case "price-high":
+        qb.orderBy("product.price", "DESC");
+        break;
+      case "newest":
+        qb.orderBy("product.createdAt", "DESC");
+        break;
+      case "name":
+        qb.orderBy("product.name", order);
+        break;
+      default:
+        qb.orderBy("product.createdAt", "DESC");
+    }
+
+    return qb.getManyAndCount();
   },
 
   create(data: Partial<Product>) {

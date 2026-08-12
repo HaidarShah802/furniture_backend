@@ -25,6 +25,9 @@ export class Order {
   @Column({ type: "text" })
   address!: string;
 
+  @Column({ name: "postal_code", type: "varchar", length: 20, nullable: true })
+  postalCode!: string | null;
+
   @Column({ type: "text", nullable: true })
   notes!: string | null;
 

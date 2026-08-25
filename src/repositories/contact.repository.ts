@@ -16,4 +16,9 @@ export const ContactRepository = {
       take,
     });
   },
+
+  async updateStatus(id: string, status: string) {
+    await repo().update(id, { status: status as any });
+    return repo().findOneOrFail({ where: { id } });
+  },
 };

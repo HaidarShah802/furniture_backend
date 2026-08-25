@@ -10,4 +10,12 @@ export const ContactService = {
       message: data.message,
     });
   },
+
+  async findAll(skip: number, take: number) {
+    return ContactRepository.findAll(skip, take);
+  },
+
+  async updateStatus(id: string, status: string) {
+    return ContactRepository.updateStatus(id, status);
+  },
 };

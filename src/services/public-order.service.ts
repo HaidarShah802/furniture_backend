@@ -21,6 +21,7 @@ export const PublicOrderService = {
     postalCode?: string;
     notes?: string;
     paymentMethod: "cod" | "bank_transfer";
+    receiptImage?: string;
   }) {
     const cart = await AppDataSource.getRepository(Cart).findOne({
       where: { sessionId },
@@ -95,6 +96,7 @@ export const PublicOrderService = {
         subtotal,
         shipping,
         total,
+        receiptImage: orderData.receiptImage || null,
       });
 
       const savedOrder = await manager.save(Order, order);

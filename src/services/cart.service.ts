@@ -5,25 +5,35 @@ import { ProductVariant } from "../entities/ProductVariant";
 import { Cart } from "../entities/Cart";
 import { AppError } from "../middlewares/error.middleware";
 
-function computeCartTotals(cart: Cart) {
-  const items = cart.items || [];
-  const subtotal = items.reduce((sum, item) => sum + Number(item.unitPrice) * item.quantity, 0);
+function computeCartTotals(items: { unitPrice: number; quantity: number }[]) {
+  const subtotal = items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
   const shipping = subtotal >= 2000 ? 0 : 150;
   const tax = Math.round(subtotal * 0.08 * 100) / 100;
   const total = Math.round((subtotal + shipping + tax) * 100) / 100;
   return { subtotal, shipping, tax, total };
 }
 
+function resolveUnitPrice(item: Cart["items"][number]): number {
+  if (item.variant) {
+    return Number(item.variant.price);
+  }
+  if (item.product) {
+    const salePrice = item.product.salePrice ? Number(item.product.salePrice) : null;
+    const basePrice = Number(item.product.price);
+    return salePrice && salePrice < basePrice ? salePrice : basePrice;
+  }
+  return Number(item.unitPrice);
+}
+
 function formatCartResponse(cart: Cart) {
-  return {
-    id: cart.id,
-    sessionId: cart.sessionId,
-    items: (cart.items || []).map((item) => ({
+  const items = (cart.items || []).map((item) => {
+    const currentPrice = resolveUnitPrice(item);
+    return {
       id: item.id,
       productId: item.productId,
       variantId: item.variantId,
       quantity: item.quantity,
-      unitPrice: Number(item.unitPrice),
+      unitPrice: currentPrice,
       product: item.product
         ? {
             id: item.product.id,
@@ -47,8 +57,14 @@ function formatCartResponse(cart: Cart) {
             price: Number(item.variant.price),
           }
         : null,
-    })),
-    ...computeCartTotals(cart),
+    };
+  });
+
+  return {
+    id: cart.id,
+    sessionId: cart.sessionId,
+    items,
+    ...computeCartTotals(items),
     createdAt: cart.createdAt,
     updatedAt: cart.updatedAt,
   };

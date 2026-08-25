@@ -9,6 +9,7 @@ export const createOrderSchema = z.object({
   postalCode: z.string().optional(),
   notes: z.string().optional(),
   paymentMethod: z.enum(["cod", "bank_transfer"]),
+  receiptImage: z.string().optional(),
 });
 
 export const trackOrderSchema = z.object({

@@ -49,6 +49,9 @@ export class Order {
   @Column({ type: "decimal", precision: 10, scale: 2 })
   total!: number;
 
+  @Column({ name: "receipt_image", type: "text", nullable: true })
+  receiptImage!: string | null;
+
   @CreateDateColumn({ name: "created_at" })
   createdAt!: Date;
 

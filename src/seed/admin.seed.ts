@@ -33,9 +33,9 @@ async function seed() {
       await settingsRepo.save(
         settingsRepo.create({
           storeName: "LUXE Furniture",
-          phone: "+1 (800) LUXE-000",
-          email: "hello@luxe-furniture.com",
-          address: "350 Fifth Avenue, Suite 4200, Manhattan, NY 10118",
+          phone: "+92 310 7414391",
+          email: "bhuttaalihaider@gmail.com",
+          address: "Bara Madaan, Chiniot, Pakistan",
         })
       );
       console.log("Default settings created");
